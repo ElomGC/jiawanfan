@@ -4,13 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>嘉晚饭站 | 嘉晚饭，赢！</title>
-  <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <!-- 引入外部 CSS 文件 -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="css/style.css">
-  <!-- 百度统计等外部脚本 -->
   <script src="js/analytics.js"></script>
 </head>
 <body>
+  <header class="site-header container">
+    <a href="./">嘉晚饭站</a>
+    <nav aria-label="站内导航">
+      <a href="#gallery">嘉晚画廊</a>
+      <a href="#timeline">历史时刻</a>
+      <a href="#video-card">精选切片</a>
+      <a href="#community">糖瓷碗小家</a>
+    </nav>
+  </header>
   <div class="container">
     <header class="hero">
       <h1>嘉晚饭宇宙</h1>
@@ -22,32 +29,34 @@
     </header>
   </div>
 
-  <div class="container">
+  <div class="container layout">
     <main class="main-content">
-      <div class="card">
-        <h2 style="color: var(--primary);">🎨 嘉晚画廊</h2>
-        <div class="gallery" id="pixiv-gallery">
-          <p id="loading-message" style="text-align:center;">正在加载画廊内容……</p>
+      <section class="card" id="gallery">
+        <div class="section-head">
+          <h2>嘉晚画廊</h2>
+          <button type="button" id="gallery-shuffle" hidden>换一组</button>
         </div>
-      </div>
+        <p class="status" id="gallery-status" role="status">暂未显示画廊插画。</p>
+        <div class="gallery" id="pixiv-gallery"></div>
+      </section>
 
-      <div class="card">
-        <h2 style="color: var(--secondary);">⏳ 历史时刻</h2>
+      <div class="card" id="timeline">
+        <h2>⏳ 历史时刻</h2>
         <div class="timeline">
           <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2021年</h3>
+            <h3>· 2021年</h3>
             <a href="https://www.bilibili.com/video/BV1UM4y1c7ZZ/">【嘉晚饭2021年高光时刻回顾】我不管 嘉晚饭就是T0！ UP:回梦游仙479</a>
           </div>
           <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2022年</h3>
+            <h3>· 2022年</h3>
             <a href="https://www.bilibili.com/video/BV1Eg411x7tT/">【嘉然x向晚】嘉晚饭2022年度名场面Top10总结 UP:龙王归来之做甲方主人</a>
           </div>
           <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2023年</h3>
+            <h3>· 2023年</h3>
             <a href="https://www.bilibili.com/video/BV1PK4y167PL/">嘉晚饭丨2023年度合集 UP:swallowtail9</a>
           </div>
           <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2024年</h3>
+            <h3>· 2024年</h3>
             <a href="https://www.bilibili.com/video/BV15acVepEjk/">【2024年】嘉晚饭互动TOP20 UP:炉芯终曲</a>
           </div>
         </div>
@@ -55,61 +64,67 @@
     </main>
 
     <aside class="sidebar">
-      <!-- 精选切片部分：容器由 JS 动态填充随机选取的视频 -->
       <div class="card" id="video-card">
-        <h2 style="color: var(--secondary);">📺 精选切片</h2>
-        <div id="random-videos"></div>
+        <div class="section-head">
+          <h2>精选切片</h2>
+          <button type="button" id="clip-shuffle" hidden>换一组</button>
+        </div>
+        <ul id="random-videos">
+          <li><a href="https://www.bilibili.com/video/BV1DU4y15767/">BV1DU4y15767</a></li>
+          <li><a href="https://www.bilibili.com/video/BV18Z2dYeEq4/">BV18Z2dYeEq4</a></li>
+        </ul>
+        <p class="status" id="clip-status" role="status"></p>
+        <div id="clip-player"></div>
       </div>
 
-      <div class="card">
-        <h2 style="color: var(--primary);">🏠 糖瓷碗小家</h2>
-        <ul style="list-style: none; padding: 0;">
-          <li style="padding: 0.8rem; background: rgba(255, 192, 203, 0.20); border-radius: 8px; text-align: center;">
-            <a href="https://space.bilibili.com/2004948206" target="_blank">💖B站嘉晚饭周报</a>
+      <div class="card" id="community"><h2>糖瓷碗小家</h2>
+        <ul class="link-list">
+          <li>
+            <a href="https://space.bilibili.com/2004948206" target="_blank" rel="noopener">💖B站嘉晚饭周报</a>
           </li>
-          <li style="padding: 0.8rem; background: rgba(0, 128, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://www.douban.com/group/726457/" target="_blank">💖豆瓣嘉晚饭小组</a>
+          <li>
+            <a href="https://www.douban.com/group/726457/" target="_blank" rel="noopener">💖豆瓣嘉晚饭小组</a>
           </li>
-          <li style="padding: 0.8rem; background: rgba(0, 0, 255, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://tieba.baidu.com/f?kw=%E5%98%89%E6%99%9A%E9%A5%AD" target="_blank">💖百度贴吧嘉晚饭吧</a>
+          <li>
+            <a href="https://tieba.baidu.com/f?kw=%E5%98%89%E6%99%9A%E9%A5%AD" target="_blank" rel="noopener">💖百度贴吧嘉晚饭吧</a>
           </li>
-          <li style="padding: 0.8rem; background: rgba(255, 0, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://weibo.com/p/10080873b6a1db706bb60861fb1133f04dd3d5" target="_blank">💖微博嘉晚饭超话</a>
+          <li>
+            <a href="https://weibo.com/p/10080873b6a1db706bb60861fb1133f04dd3d5" target="_blank" rel="noopener">💖微博嘉晚饭超话</a>
           </li>
         </ul>
       </div>
 
       <div class="card">
-        <h2 style="color: var(--primary);">🧭 枝江导航</h2>
-        <ul style="list-style: none; padding: 0;">
-          <li style="padding: 0.8rem; background: rgba(0, 128, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://www.tovery.net/guestbook.asp?user=jiawanfan&page=1" target="_blank">✍新留言板</a>
+        <h2>🧭 枝江导航</h2>
+        <ul class="link-list">
+          <li>
+            <a href="https://www.tovery.net/guestbook.asp?user=jiawanfan&page=1" target="_blank" rel="noopener">✍新留言板</a>
           </li>
-          <li style="padding: 0.8rem; background: rgba(255, 0, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://music.163.com/djradio?id=965819766&uct2=U2FsdGVkX19fsyQEercRu2r0yQFlCk5dqmtPgqFiqr8=" target="_blank">🎶网易云播客</a>
+          <li>
+            <a href="https://music.163.com/djradio?id=965819766&uct2=U2FsdGVkX19fsyQEercRu2r0yQFlCk5dqmtPgqFiqr8=" target="_blank" rel="noopener">🎶网易云播客</a>
           </li>
-          <li style="padding: 0.8rem; background: rgba(255, 192, 203, 0.20); border-radius: 8px; text-align: center;">
-            <a href="https://space.bilibili.com/2004948206/favlist?fid=1378158206&ftype=create" target="_blank">📽B站二创</a>
+          <li>
+            <a href="https://space.bilibili.com/2004948206/favlist?fid=1378158206&ftype=create" target="_blank" rel="noopener">📽B站二创</a>
           </li>
-          <li style="padding: 0.8rem; background: rgba(240,10,240, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://tp.wjx.top/vm/ryALD4K.aspx#" target="_blank">❗攻受大斗虫❗</a>
+          <li>
+            <a href="https://tp.wjx.top/vm/ryALD4K.aspx#" target="_blank" rel="noopener">❗攻受大斗虫❗</a>
           </li>
-          <li style="padding: 0.8rem; background: rgba(135,206,235, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://jiawanfan.netlify.app/" target="_blank">✉️旧版镜像</a>
+          <li>
+            <a href="https://jiawanfan.netlify.app/" target="_blank" rel="noopener">✉️旧版镜像</a>
           </li>
         </ul>
       </div>
     </aside>
   </div>
 
-  <footer class="footer">
-    <p>&copy; 2022-2025 嘉晚饭站. 由 <a href="#">糖瓷碗</a> 创立以纪念. 
-        <a href="disclaimer.html" style="margin-left:10px;">网站声明</a>
-        <a href="https://space.bilibili.com/14313817" style="margin-left:10px;">联系站长</a>
+  <footer class="footer container">
+    <p>&copy; 2022–2025 嘉晚饭站 · 糖瓷碗建立的同人站
+        <a href="disclaimer.html">网站声明</a>
+        <a href="https://space.bilibili.com/14313817">联系站长</a>
     </p>
   </footer>
 
-  <!-- 引入页面功能脚本 -->
-  <script src="js/script.js"></script>
+  <script src="js/script.js" defer></script>
+  <script src="js/gallery.js" defer></script>
 </body>
 </html>
