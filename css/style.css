@@ -184,10 +184,13 @@ dialog { background: #fffaff; }
   font-weight: 900;
   line-height: 1.12;
   letter-spacing: -.055em;
-  text-shadow: 0 1px 2px #ffffff98, 0 3px 9px #78587729;
+  color: #fff6fa;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.7px #49394f;
+  text-shadow: 0 2px 5px #49394f63;
 }
-.hero-jia { color: #a13667; }
-.hero-wan { color: #245b86; }
+.hero-jia { color: #ffc0dc; }
+.hero-wan { color: #b6def7; }
 .hero p {
   display: flex;
   align-items: baseline;
