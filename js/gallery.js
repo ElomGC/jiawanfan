@@ -71,52 +71,86 @@ function normalizeWorks(data) {
   });
 }
 
-async function loadGallery() {
-  try {
-    const response = await fetch('gallery/index.json', { signal: AbortSignal.timeout(6000) });
-    if (!response.ok) throw new Error('Gallery unavailable');
-    const works = normalizeWorks(await response.json());
-    if (!works.length) {
-      galleryStatus.textContent = '暂时没有通过筛选的插画。';
-      return;
-    }
+const groups = { all: [], pair: [], jia: [], wan: [] };
+let scope = 'all';
+let offset = 0;
+let fingerprint = '';
+let refreshing = false;
 
-    const groups = { all: works, pair: [], jia: [], wan: [] };
-    for (const work of works) groups[work.scope].push(work);
-    let scope = 'all';
-    let offset = 0;
-    function renderPage() {
-      const group = groups[scope];
-      const page = group.slice(offset, offset + pageSize);
-      gallery.toggleAttribute('data-single', page.length === 1);
-      gallery.replaceChildren(...page.map(artworkCard));
-      gallerySummary.textContent = `${group.length} 张 · ${offset + 1}–${offset + page.length}`;
-      galleryShuffle.hidden = group.length <= pageSize;
-    }
-    galleryFilters.replaceChildren(...Object.entries(groups).flatMap(([name, entries]) => {
-      if (!entries.length) return [];
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = scopeLabels[name];
-      button.setAttribute('aria-pressed', String(name === scope));
-      button.addEventListener('click', () => {
-        scope = name;
-        offset = 0;
-        for (const peer of galleryFilters.children) peer.setAttribute('aria-pressed', String(peer === button));
-        renderPage();
-      });
-      return [button];
-    }));
-    galleryFilters.hidden = !(groups.jia.length || groups.wan.length);
-    renderPage();
-    galleryStatus.textContent = '';
-    galleryShuffle.addEventListener('click', () => {
-      offset = offset + pageSize >= groups[scope].length ? 0 : offset + pageSize;
+function renderPage() {
+  const group = groups[scope];
+  const page = group.slice(offset, offset + pageSize);
+  gallery.toggleAttribute('data-single', page.length === 1);
+  gallery.replaceChildren(...page.map(artworkCard));
+  gallerySummary.textContent = page.length ? `${group.length} 张 · ${offset + 1}–${offset + page.length}` : '';
+  galleryShuffle.hidden = group.length <= pageSize;
+}
+
+function renderFilters() {
+  const focusedTab = document.activeElement?.dataset.galleryScope;
+  galleryFilters.replaceChildren(...Object.entries(groups).flatMap(([name, entries]) => {
+    if (!entries.length) return [];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.galleryScope = name;
+    button.textContent = scopeLabels[name];
+    button.setAttribute('aria-pressed', String(name === scope));
+    button.addEventListener('click', () => {
+      scope = name;
+      offset = 0;
+      for (const peer of galleryFilters.children) peer.setAttribute('aria-pressed', String(peer === button));
+      galleryStatus.textContent = '';
       renderPage();
     });
+    return [button];
+  }));
+  galleryFilters.hidden = !(groups.jia.length || groups.wan.length);
+  if (focusedTab) galleryFilters.querySelector(`[data-gallery-scope="${focusedTab}"]`)?.focus();
+}
+
+async function refreshGallery() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const response = await fetch('gallery/index.json', { cache: 'no-cache', signal: AbortSignal.timeout(6000) });
+    if (!response.ok) throw new Error('Gallery unavailable');
+    const works = normalizeWorks(await response.json());
+    const next = JSON.stringify(works);
+    if (fingerprint === next) {
+      if (!works.length) galleryStatus.textContent = '暂时没有收录的插画。';
+      return;
+    }
+    const wasLoaded = Boolean(fingerprint);
+    fingerprint = next;
+    groups.all = works;
+    groups.pair = [];
+    groups.jia = [];
+    groups.wan = [];
+    for (const work of works) groups[work.scope].push(work);
+    if (!groups[scope].length) scope = 'all';
+    if (offset >= groups[scope].length) offset = 0;
+    renderFilters();
+    renderPage();
+    galleryStatus.textContent = !works.length ? '暂时没有收录的插画。' : wasLoaded ? '画廊已加载最新清单。' : '';
   } catch {
-    galleryStatus.textContent = '画廊暂时不可用，请稍后再来。';
+    if (!fingerprint) galleryStatus.textContent = '画廊暂时不可用，请稍后再来。';
+  } finally {
+    refreshing = false;
   }
 }
 
-loadGallery();
+galleryShuffle.addEventListener('click', () => {
+  offset = offset + pageSize >= groups[scope].length ? 0 : offset + pageSize;
+  galleryStatus.textContent = '';
+  renderPage();
+});
+
+refreshGallery();
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+  setInterval(() => {
+    if (!document.hidden) refreshGallery();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshGallery();
+  });
+}

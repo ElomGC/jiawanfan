@@ -6,10 +6,11 @@
   <meta name="description" content="嘉晚饭站。浏览嘉晚画廊、历史时刻、精选切片和糖瓷碗社区。">
   <title>嘉晚饭站 | 嘉晚饭，赢！</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261214-bowls">
   <script src="js/analytics.js" defer></script>
-  <script src="js/gallery.js" defer></script>
-  <script src="js/script.js" defer></script>
+  <script src="js/gallery.js?v=20261214-bowls" defer></script>
+  <script src="js/music.js?v=20261214-bowls" defer></script>
+  <script src="js/script.js?v=20261214-bowls" defer></script>
 </head>
 <body>
   <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol><symbol id="i-community" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17s-3-1.7-3-3.6c0-1.4 1.9-2 3-.6 1.1-1.4 3-.8 3 .6 0 1.9-3 3.6-3 3.6Z"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m17 3 4 4-4 4M17 13l4 4-4 4M3 7h2a4 4 0 0 1 3.2 1.6l1 1.4m3.6 4 1 1.4A4 4 0 0 0 17 17h4M3 17h2a4 4 0 0 0 3.2-1.6l4.6-6.8A4 4 0 0 1 16 7h5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 5.8 4.2 10 10 10-5.8 0-10 4.2-10 10 0-5.8-4.2-10-10-10 5.8 0 10-4.2 10-10Z"/></symbol></svg>
@@ -22,7 +23,8 @@
 
   <main class="wrap">
     <header class="hero">
-      <h1>嘉晚饭<strong>宇宙</strong></h1>
+      <img class="hero-picture" src="assets/jiawan-cover.webp" alt="" fetchpriority="high">
+      <h1><span class="hero-jia">嘉</span><span class="hero-wan">晚</span>饭<strong>宇宙</strong></h1>
       <p id="random-sentence">嘉晚饭，赢！</p>
       <div class="hero-markers" aria-hidden="true">
         <span class="hero-marker">嘉</span><span class="hero-marker">晚</span>
@@ -62,18 +64,29 @@
       <div id="clip-player"></div>
       <ul id="random-videos" class="clips"></ul>
       <p id="clip-status" class="status" role="status"></p>
-      <details id="clip-archive" class="clip-archive">
-        <summary>旧站切片清单</summary>
-        <div class="clip-archive-tools">
-          <label>搜索 BV 号 <input id="all-clip-query" type="search" autocomplete="off"></label>
-          <p id="all-clip-status" role="status"></p>
+      <div class="clip-lottery" id="clip-lottery">
+        <div class="lottery-head">
+          <div>
+            <p class="lottery-title"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg> 抽一碗糖</p>
+            <p class="lottery-intro">抽到的是一碗什么味的糖呢？🍬</p>
+          </div>
+          <button class="button lottery-draw" id="lottery-draw" type="button">抽一碗</button>
         </div>
-        <ul id="all-clip-links" class="all-clip-links"></ul>
-        <div class="clip-archive-controls">
-          <button id="all-clip-previous" class="button" type="button" disabled>上一页</button>
-          <button id="all-clip-next" class="button" type="button" disabled>下一页</button>
+        <p class="status lottery-status" id="lottery-status" role="status"></p>
+        <div class="lottery-result" id="lottery-result" hidden>
+          <div id="lottery-cover" class="lottery-cover" hidden></div>
+          <div>
+            <p class="lottery-pick" id="lottery-pick" aria-live="polite"></p>
+            <p class="lottery-video-title" id="lottery-video-title" hidden></p>
+            <p class="video-author" id="lottery-author"></p>
+            <div class="lottery-actions">
+              <button class="button" type="button" id="lottery-play">▶ 站内播放</button>
+              <a id="lottery-link" target="_blank" rel="noopener noreferrer">去 B 站看 ↗</a>
+            </div>
+          </div>
         </div>
-      </details>
+        <div id="lottery-player"></div>
+      </div>
     </section>
 
     <div class="link-sections">
@@ -100,10 +113,10 @@
   </main>
 
   <footer class="wrap footer">
-    <p>© 2022–2025 嘉晚饭站 · 糖瓷碗</p>
+    <p>© 2022–2026 嘉晚饭站 · 糖瓷碗</p>
     <nav aria-label="网站信息">
       <a href="disclaimer.html">网站声明</a>
-      <a href="https://space.bilibili.com/14313817">联系站长</a>
+      <a href="https://github.com/ElomGC/jiawanfan">项目 GitHub</a>
     </nav>
   </footer>
 
@@ -116,5 +129,26 @@
     <p id="art-error" class="status" role="status" hidden>此图片暂时无法加载。</p>
     <a class="original" id="art-original" target="_blank" rel="noopener noreferrer">在 Pixiv 查看原作 ↗</a>
   </dialog>
+  <button class="music-toggle" id="music-toggle" type="button" data-motif="bowl" aria-pressed="false" aria-label="播放背景音乐" title="播放背景音乐">
+    <span class="music-spin" aria-hidden="true">
+      <svg class="music-shape music-bowl" viewBox="0 0 48 48" fill="none">
+        <path d="M7 23h34c-1 9-7 15-17 15S8 32 7 23Z" fill="#f4fbff" stroke="#193c60" stroke-width="2.3"/>
+        <path d="M10 28c8 4 20 4 28 0M20 38v3h8v-3" stroke="#4680ab" stroke-width="2" stroke-linecap="round"/>
+        <path d="M25 8v11m0-10 9-3v9" stroke="#193c60" stroke-width="2.3" stroke-linecap="round"/>
+        <ellipse cx="22" cy="19" rx="3.5" ry="2.5" fill="#193c60"/><ellipse cx="31" cy="15" rx="3.5" ry="2.5" fill="#193c60"/>
+      </svg>
+      <svg class="music-shape music-candy" viewBox="0 0 48 48" fill="none">
+        <path d="m16 19-8-6-3 13 11-1m16-6 8-6 3 13-11-1" fill="#ffe8f2" stroke="#772044" stroke-width="2.1" stroke-linejoin="round"/>
+        <ellipse cx="24" cy="22" rx="12" ry="10" fill="#fff4fa" stroke="#772044" stroke-width="2.1"/>
+        <path d="M25 15v12m0-11 5-2" stroke="#772044" stroke-width="2.1" stroke-linecap="round"/>
+        <ellipse cx="22" cy="27" rx="3.6" ry="2.6" fill="#772044"/>
+        <path d="m12 37 2 2m20-2-2 2" stroke="#772044" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </span>
+  </button>
+  <div class="music-status" id="music-status" hidden role="status">
+    暂时无法在站内播放。
+    <a id="music-source-link" target="_blank" rel="noopener noreferrer">去网易云听</a>
+  </div>
 </body>
 </html>

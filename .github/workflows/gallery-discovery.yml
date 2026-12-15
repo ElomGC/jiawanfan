@@ -1,0 +1,29 @@
+name: Discover gallery candidates
+
+on:
+  schedule:
+    - cron: '14 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-candidates
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/discover_gallery.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-candidates
+          path: gallery-candidates.json
+          retention-days: 2
