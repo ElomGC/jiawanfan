@@ -9,9 +9,10 @@
   <script>
     document.documentElement.dataset.heroTheme = Math.random() < 0.5 ? 'pink' : 'blue';
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261215-mobile-title">
+  <link rel="stylesheet" href="css/style.css?v=20261215-candy-game">
   <script src="js/analytics.js" defer></script>
   <script src="js/gallery.js?v=20261214-shuffle" defer></script>
+  <script src="js/memory-game.js?v=1" defer></script>
   <script src="js/music.js?v=20261214-rooftop" defer></script>
   <script src="js/script.js?v=20261214-bowls" defer></script>
 </head>
@@ -39,7 +40,7 @@
             <path d="M66 19l8-10" stroke="#fff1ce"/>
           </g>
         </svg>
-        <h1><span class="hero-name"><span class="hero-jia">嘉</span><span class="hero-wan">晚</span>饭</span><strong>宇宙</strong></h1>
+        <h1><span class="hero-name"><span class="hero-jia">嘉</span><span class="hero-wan">晚</span>饭</span></h1>
         <p id="random-sentence">嘉晚饭，赢！</p>
       </div>
       <img class="hero-picture" src="assets/jiawan-rooftop.webp" width="1271" height="876"
@@ -119,6 +120,7 @@
           <li><a href="https://www.tovery.net/guestbook.asp?user=jiawanfan&amp;page=1"><span class="platform" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-community"></use></svg></span>新留言板</a></li>
           <li><a href="https://music.163.com/djradio?id=965819766"><span class="platform" aria-hidden="true"><img src="assets/platforms/netease.png" alt=""></span>网易云播客</a></li>
           <li><a href="https://space.bilibili.com/2004948206/favlist?fid=1378158206&amp;ftype=create"><span class="platform" aria-hidden="true"><img src="assets/platforms/bilibili.png" alt=""></span>B站二创</a></li>
+          <li><button id="memory-open" class="memory-link" type="button" aria-haspopup="dialog"><span class="platform" aria-hidden="true"><img src="assets/memory/1F36C.svg" alt=""></span>糖碗翻翻乐</button></li>
           <li><a href="https://tp.wjx.top/vm/ryALD4K.aspx"><span class="platform" aria-hidden="true"><img src="assets/platforms/wjx.png" alt=""></span>攻受大斗虫</a></li>
           <li><a href="https://jiawanfan.netlify.app/"><span class="platform" aria-hidden="true"><img src="assets/platforms/netlify.png" alt=""></span>旧版镜像</a></li>
         </ul>
@@ -142,6 +144,19 @@
     <img id="art-image" alt="">
     <p id="art-error" class="status" role="status" hidden>此图片暂时无法加载。</p>
     <a class="original" id="art-original" target="_blank" rel="noopener noreferrer">在 Pixiv 查看原作 ↗</a>
+  </dialog>
+  <dialog id="memory-game" aria-labelledby="memory-title">
+    <div class="dialog-head">
+      <h2 id="memory-title">糖碗翻翻乐</h2>
+      <form method="dialog"><button class="button">关闭</button></form>
+    </div>
+    <p>每次翻两张，找齐四对图案。</p>
+    <div id="memory-board" class="memory-board" role="group" aria-label="翻牌区"></div>
+    <div class="memory-controls">
+      <p id="memory-status" role="status"></p>
+      <button id="memory-reset" class="button" type="button">重新洗牌</button>
+    </div>
+    <small><a href="https://github.com/anvalenciao/memory-game">游戏源码</a>（<a href="assets/memory/LICENSE.txt">MIT</a>） · 图标来自 <a href="https://openmoji.org/">OpenMoji</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>）</small>
   </dialog>
   <button class="music-toggle" id="music-toggle" type="button" data-motif="bowl" aria-pressed="false" aria-label="播放背景音乐" title="播放背景音乐">
     <span class="music-spin" aria-hidden="true">
