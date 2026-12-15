@@ -10,20 +10,9 @@ const tracks = [
   { title: '甜美过滤 · 嘉然演唱版', id: '1957483732', link: 'https://music.163.com/#/song?id=1957483732' }
 ];
 
-function chooseMotif() {
-  let motif = 'bowl';
-  try {
-    const previous = sessionStorage.getItem('jiawanfan-music-motif');
-    motif = previous === 'bowl' ? 'candy' : 'bowl';
-    sessionStorage.setItem('jiawanfan-music-motif', motif);
-  } catch {
-    // Playback does not depend on session storage.
-  }
-  musicButton.dataset.motif = motif;
-  return motif;
-}
-
-let track = chooseMotif() === 'bowl' ? 0 : 1;
+const isPinkTheme = document.documentElement.dataset.heroTheme === 'pink';
+musicButton.dataset.motif = isPinkTheme ? 'candy' : 'bowl';
+let track = isPinkTheme ? 1 : 0;
 let requested = false;
 let generation = 0;
 

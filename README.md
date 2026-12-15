@@ -2,7 +2,9 @@
 
 [打开嘉晚饭站](https://jiawanfan.cn/) · [提交问题或建议](https://github.com/ElomGC/jiawanfan/issues/new)
 
-![嘉晚饭站的糖果与瓷碗横幅](assets/jiawan-cover.webp)
+![嘉然与向晚的日落天台横幅](assets/jiawan-rooftop.webp)
+
+横幅图片来自[原版嘉晚饭站](https://jiawanfan.asoul.us.kg/wp-content/uploads/2021/10/1635345378798.png)。
 
 嘉晚饭站是一个围绕嘉然与向晚的非官方同人站。可以翻看两人的同人图、历年互动回顾和直播切片，也可以顺着站里的链接找到糖瓷碗社区。
 

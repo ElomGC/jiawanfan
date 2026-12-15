@@ -6,10 +6,13 @@
   <meta name="description" content="嘉晚饭站。浏览嘉晚画廊、历史时刻、精选切片和糖瓷碗社区。">
   <title>嘉晚饭站 | 嘉晚饭，赢！</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="css/style.css?v=20261214-bowls">
+  <script>
+    document.documentElement.dataset.heroTheme = Math.random() < 0.5 ? 'pink' : 'blue';
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=20261214-rooftop-soft">
   <script src="js/analytics.js" defer></script>
-  <script src="js/gallery.js?v=20261214-bowls" defer></script>
-  <script src="js/music.js?v=20261214-bowls" defer></script>
+  <script src="js/gallery.js?v=20261214-shuffle" defer></script>
+  <script src="js/music.js?v=20261214-rooftop" defer></script>
   <script src="js/script.js?v=20261214-bowls" defer></script>
 </head>
 <body>
@@ -23,13 +26,12 @@
 
   <main class="wrap">
     <header class="hero">
-      <img class="hero-picture" src="assets/jiawan-cover.webp" alt="" fetchpriority="high">
-      <h1><span class="hero-jia">嘉</span><span class="hero-wan">晚</span>饭<strong>宇宙</strong></h1>
-      <p id="random-sentence">嘉晚饭，赢！</p>
-      <div class="hero-markers" aria-hidden="true">
-        <span class="hero-marker">嘉</span><span class="hero-marker">晚</span>
-        <svg class="icon"><use href="#i-spark"></use></svg>
+      <div class="hero-copy">
+        <h1><span class="hero-jia">嘉</span><span class="hero-wan">晚</span>饭<strong>宇宙</strong></h1>
+        <p id="random-sentence">嘉晚饭，赢！</p>
       </div>
+      <img class="hero-picture" src="assets/jiawan-rooftop.webp" width="1271" height="876"
+           alt="日落时分，在城市天台上相拥的嘉然与向晚" fetchpriority="high">
     </header>
 
     <section class="section" id="gallery" aria-labelledby="gallery-title">

@@ -122,6 +122,11 @@ async function refreshGallery() {
     }
     const wasLoaded = Boolean(fingerprint);
     fingerprint = next;
+    // Shuffle only after the manifest changes, so polling keeps the current page stable.
+    for (let i = works.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [works[i], works[j]] = [works[j], works[i]];
+    }
     groups.all = works;
     groups.pair = [];
     groups.jia = [];
