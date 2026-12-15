@@ -200,9 +200,23 @@ dialog { background: #fffaff; }
   text-shadow: 0 1px 3px #261d3a99;
 }
 .hero p::before { content: "♪"; color: #b6def7; }
+.hero-charms { display: none; }
 @media (max-width: 43rem) {
   .hero-picture { left: 14%; width: 115%; }
-  .hero-copy { width: 43%; }
+  .hero-copy { width: 44%; }
+  .hero-charms {
+    display: block;
+    width: clamp(3.75rem, 19vw, 5.25rem);
+    margin: 0 0 .22rem -.26rem;
+    filter: drop-shadow(0 2px 3px #31233a44);
+  }
+  .hero h1 {
+    font-size: clamp(1.9rem, 10.8vw, 3.6rem);
+    line-height: 1.02;
+  }
+  .hero-name { display: block; white-space: nowrap; }
+  .hero h1 strong { display: block; font-size: .81em; letter-spacing: .12em; }
+  .hero p { font-size: .9rem; line-height: 1.45; margin-top: .55rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero p { animation: lyric-enter .5s ease-out both; }
