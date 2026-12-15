@@ -1,115 +1,120 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="嘉晚饭站。浏览嘉晚画廊、历史时刻、精选切片和糖瓷碗社区。">
   <title>嘉晚饭站 | 嘉晚饭，赢！</title>
-  <link rel="icon" href="/favicon.ico" type="image/x-icon">
-  <!-- 引入外部 CSS 文件 -->
+  <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="css/style.css">
-  <!-- 百度统计等外部脚本 -->
-  <script src="js/analytics.js"></script>
+  <script src="js/analytics.js" defer></script>
+  <script src="js/gallery.js" defer></script>
+  <script src="js/script.js" defer></script>
 </head>
 <body>
-  <div class="container">
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol><symbol id="i-community" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17s-3-1.7-3-3.6c0-1.4 1.9-2 3-.6 1.1-1.4 3-.8 3 .6 0 1.9-3 3.6-3 3.6Z"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m17 3 4 4-4 4M17 13l4 4-4 4M3 7h2a4 4 0 0 1 3.2 1.6l1 1.4m3.6 4 1 1.4A4 4 0 0 0 17 17h4M3 17h2a4 4 0 0 0 3.2-1.6l4.6-6.8A4 4 0 0 1 16 7h5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 5.8 4.2 10 10 10-5.8 0-10 4.2-10 10 0-5.8-4.2-10-10-10 5.8 0 10-4.2 10-10Z"/></symbol></svg>
+  <a class="skip-link" href="#gallery">跳到主要内容</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="index.html"><span class="wordmark-pair" aria-hidden="true"><b>嘉</b><b>晚</b></span>嘉晚饭站</a>
+    </div>
+  </header>
+
+  <main class="wrap">
     <header class="hero">
-      <h1>嘉晚饭宇宙</h1>
-      <div class="random-sentence">
-        <span class="sentence-left">🍬</span>
-        <p id="random-sentence">嘉晚饭</p>
-        <span class="sentence-right">🥣</span>
+      <h1>嘉晚饭<strong>宇宙</strong></h1>
+      <p id="random-sentence">嘉晚饭，赢！</p>
+      <div class="hero-markers" aria-hidden="true">
+        <span class="hero-marker">嘉</span><span class="hero-marker">晚</span>
+        <svg class="icon"><use href="#i-spark"></use></svg>
       </div>
     </header>
-  </div>
 
-  <div class="container">
-    <main class="main-content">
-      <div class="card">
-        <h2 style="color: var(--primary);">🎨 嘉晚画廊</h2>
-        <div class="gallery" id="pixiv-gallery">
-          <p id="loading-message" style="text-align:center;">正在加载画廊内容……</p>
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="section-head">
+        <h2 id="gallery-title" class="section-title"><span class="section-symbol"><svg class="icon" aria-hidden="true"><use href="#i-gallery"></use></svg></span>嘉晚画廊</h2>
+        <button id="gallery-shuffle" class="button" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-shuffle"></use></svg> 换一组</button>
+      </div>
+      <div class="gallery-tools">
+        <div id="gallery-filters" class="gallery-filters" aria-label="按角色查看" hidden></div>
+        <p id="gallery-summary" class="gallery-summary" aria-live="polite"></p>
+      </div>
+      <p id="gallery-status" class="status" role="status">正在加载画廊…</p>
+      <div id="pixiv-gallery" class="gallery"></div>
+      <noscript>开启 JavaScript 后可浏览画廊。</noscript>
+    </section>
+
+    <section class="section" id="timeline" aria-labelledby="timeline-title">
+      <div class="section-head"><h2 id="timeline-title" class="section-title"><span class="section-symbol"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>历史时刻</h2></div>
+      <ol class="years">
+        <li><a class="year-link" data-video="BV1UM4y1c7ZZ" href="https://www.bilibili.com/video/BV1UM4y1c7ZZ/"><span class="video-media"><img src="assets/covers/BV1UM4y1c7ZZ.webp" alt="" loading="lazy"><span class="year-label">2021年</span></span><h3>高光时刻回顾</h3><span class="video-author">回梦游仙479</span></a></li>
+        <li><a class="year-link" data-video="BV1Eg411x7tT" href="https://www.bilibili.com/video/BV1Eg411x7tT/"><span class="video-media"><img src="assets/covers/BV1Eg411x7tT.webp" alt="" loading="lazy"><span class="year-label">2022年</span></span><h3>年度名场面 Top 10</h3><span class="video-author">烂手回冬</span></a></li>
+        <li><a class="year-link" data-video="BV1PK4y167PL" href="https://www.bilibili.com/video/BV1PK4y167PL/"><span class="video-media"><img src="assets/covers/BV1PK4y167PL.webp" alt="" loading="lazy"><span class="year-label">2023年</span></span><h3>嘉晚饭年度合集</h3><span class="video-author">swallowtail9</span></a></li>
+        <li><a class="year-link" data-video="BV15acVepEjk" href="https://www.bilibili.com/video/BV15acVepEjk/"><span class="video-media"><img src="assets/covers/BV15acVepEjk.webp" alt="" loading="lazy"><span class="year-label">2024年</span></span><h3>嘉晚饭互动 Top 20</h3><span class="video-author">糖瓷碗宝</span></a></li>
+      </ol>
+    </section>
+
+    <section class="section" id="video-card" aria-labelledby="video-title">
+      <div class="section-head">
+        <h2 id="video-title" class="section-title"><span class="section-symbol"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span>精选切片</h2>
+        <button class="button" id="clip-shuffle" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-shuffle"></use></svg> 换一组</button>
+      </div>
+      <div id="clip-player"></div>
+      <ul id="random-videos" class="clips"></ul>
+      <p id="clip-status" class="status" role="status"></p>
+      <details id="clip-archive" class="clip-archive">
+        <summary>旧站切片清单</summary>
+        <div class="clip-archive-tools">
+          <label>搜索 BV 号 <input id="all-clip-query" type="search" autocomplete="off"></label>
+          <p id="all-clip-status" role="status"></p>
         </div>
-      </div>
-
-      <div class="card">
-        <h2 style="color: var(--secondary);">⏳ 历史时刻</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2021年</h3>
-            <a href="https://www.bilibili.com/video/BV1UM4y1c7ZZ/">【嘉晚饭2021年高光时刻回顾】我不管 嘉晚饭就是T0！ UP:回梦游仙479</a>
-          </div>
-          <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2022年</h3>
-            <a href="https://www.bilibili.com/video/BV1Eg411x7tT/">【嘉然x向晚】嘉晚饭2022年度名场面Top10总结 UP:龙王归来之做甲方主人</a>
-          </div>
-          <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2023年</h3>
-            <a href="https://www.bilibili.com/video/BV1PK4y167PL/">嘉晚饭丨2023年度合集 UP:swallowtail9</a>
-          </div>
-          <div class="timeline-item">
-            <h3 style="color: var(--primary);">· 2024年</h3>
-            <a href="https://www.bilibili.com/video/BV15acVepEjk/">【2024年】嘉晚饭互动TOP20 UP:炉芯终曲</a>
-          </div>
+        <ul id="all-clip-links" class="all-clip-links"></ul>
+        <div class="clip-archive-controls">
+          <button id="all-clip-previous" class="button" type="button" disabled>上一页</button>
+          <button id="all-clip-next" class="button" type="button" disabled>下一页</button>
         </div>
-      </div>
-    </main>
+      </details>
+    </section>
 
-    <aside class="sidebar">
-      <!-- 精选切片部分：容器由 JS 动态填充随机选取的视频 -->
-      <div class="card" id="video-card">
-        <h2 style="color: var(--secondary);">📺 精选切片</h2>
-        <div id="random-videos"></div>
-      </div>
-
-      <div class="card">
-        <h2 style="color: var(--primary);">🏠 糖瓷碗小家</h2>
-        <ul style="list-style: none; padding: 0;">
-          <li style="padding: 0.8rem; background: rgba(255, 192, 203, 0.20); border-radius: 8px; text-align: center;">
-            <a href="https://space.bilibili.com/2004948206" target="_blank">💖B站嘉晚饭周报</a>
-          </li>
-          <li style="padding: 0.8rem; background: rgba(0, 128, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://www.douban.com/group/726457/" target="_blank">💖豆瓣嘉晚饭小组</a>
-          </li>
-          <li style="padding: 0.8rem; background: rgba(0, 0, 255, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://tieba.baidu.com/f?kw=%E5%98%89%E6%99%9A%E9%A5%AD" target="_blank">💖百度贴吧嘉晚饭吧</a>
-          </li>
-          <li style="padding: 0.8rem; background: rgba(255, 0, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://weibo.com/p/10080873b6a1db706bb60861fb1133f04dd3d5" target="_blank">💖微博嘉晚饭超话</a>
-          </li>
+    <div class="link-sections">
+      <section class="section" id="community" aria-labelledby="community-title">
+        <div class="section-head"><h2 id="community-title" class="section-title"><span class="section-symbol"><svg class="icon" aria-hidden="true"><use href="#i-community"></use></svg></span>糖瓷碗小家</h2></div>
+        <ul class="resource-list">
+          <li><a href="https://space.bilibili.com/2004948206"><span class="platform" aria-hidden="true"><img src="assets/platforms/bilibili.png" alt=""></span>B站嘉晚饭周报</a></li>
+          <li><a href="https://www.douban.com/group/726457/"><span class="platform" aria-hidden="true"><img src="assets/platforms/douban.png" alt=""></span>豆瓣嘉晚饭小组</a></li>
+          <li><a href="https://tieba.baidu.com/f?kw=%E5%98%89%E6%99%9A%E9%A5%AD"><span class="platform" aria-hidden="true"><img src="assets/platforms/tieba.png" alt=""></span>百度贴吧嘉晚饭吧</a></li>
+          <li><a href="https://weibo.com/p/10080873b6a1db706bb60861fb1133f04dd3d5"><span class="platform" aria-hidden="true"><img src="assets/platforms/weibo.png" alt=""></span>微博嘉晚饭超话</a></li>
         </ul>
-      </div>
-
-      <div class="card">
-        <h2 style="color: var(--primary);">🧭 枝江导航</h2>
-        <ul style="list-style: none; padding: 0;">
-          <li style="padding: 0.8rem; background: rgba(0, 128, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://www.tovery.net/guestbook.asp?user=jiawanfan&page=1" target="_blank">✍新留言板</a>
-          </li>
-          <li style="padding: 0.8rem; background: rgba(255, 0, 0, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://music.163.com/djradio?id=965819766&uct2=U2FsdGVkX19fsyQEercRu2r0yQFlCk5dqmtPgqFiqr8=" target="_blank">🎶网易云播客</a>
-          </li>
-          <li style="padding: 0.8rem; background: rgba(255, 192, 203, 0.20); border-radius: 8px; text-align: center;">
-            <a href="https://space.bilibili.com/2004948206/favlist?fid=1378158206&ftype=create" target="_blank">📽B站二创</a>
-          </li>
-          <li style="padding: 0.8rem; background: rgba(240,10,240, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://tp.wjx.top/vm/ryALD4K.aspx#" target="_blank">❗攻受大斗虫❗</a>
-          </li>
-          <li style="padding: 0.8rem; background: rgba(135,206,235, 0.15); border-radius: 8px; text-align: center;">
-            <a href="https://jiawanfan.netlify.app/" target="_blank">✉️旧版镜像</a>
-          </li>
+      </section>
+      <section class="section" id="links" aria-labelledby="links-title">
+        <div class="section-head"><h2 id="links-title" class="section-title"><span class="section-symbol"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg></span>枝江导航</h2></div>
+        <ul class="resource-list">
+          <li><a href="https://www.tovery.net/guestbook.asp?user=jiawanfan&amp;page=1"><span class="platform" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-community"></use></svg></span>新留言板</a></li>
+          <li><a href="https://music.163.com/djradio?id=965819766"><span class="platform" aria-hidden="true"><img src="assets/platforms/netease.png" alt=""></span>网易云播客</a></li>
+          <li><a href="https://space.bilibili.com/2004948206/favlist?fid=1378158206&amp;ftype=create"><span class="platform" aria-hidden="true"><img src="assets/platforms/bilibili.png" alt=""></span>B站二创</a></li>
+          <li><a href="https://tp.wjx.top/vm/ryALD4K.aspx"><span class="platform" aria-hidden="true"><img src="assets/platforms/wjx.png" alt=""></span>攻受大斗虫</a></li>
+          <li><a href="https://jiawanfan.netlify.app/"><span class="platform" aria-hidden="true"><img src="assets/platforms/netlify.png" alt=""></span>旧版镜像</a></li>
         </ul>
-      </div>
-    </aside>
-  </div>
+      </section>
+    </div>
+  </main>
 
-  <footer class="footer">
-    <p>&copy; 2022-2025 嘉晚饭站. 由 <a href="#">糖瓷碗</a> 创立以纪念. 
-        <a href="disclaimer.html" style="margin-left:10px;">网站声明</a>
-        <a href="https://space.bilibili.com/14313817" style="margin-left:10px;">联系站长</a>
-    </p>
+  <footer class="wrap footer">
+    <p>© 2022–2025 嘉晚饭站 · 糖瓷碗</p>
+    <nav aria-label="网站信息">
+      <a href="disclaimer.html">网站声明</a>
+      <a href="https://space.bilibili.com/14313817">联系站长</a>
+    </nav>
   </footer>
 
-  <!-- 引入页面功能脚本 -->
-  <script src="js/script.js"></script>
+  <dialog id="art-dialog" aria-labelledby="art-title">
+    <div class="dialog-head">
+      <div><h2 id="art-title"></h2><p id="art-credit"></p></div>
+      <form method="dialog"><button class="button" type="submit" autofocus>关闭</button></form>
+    </div>
+    <img id="art-image" alt="">
+    <p id="art-error" class="status" role="status" hidden>此图片暂时无法加载。</p>
+    <a class="original" id="art-original" target="_blank" rel="noopener noreferrer">在 Pixiv 查看原作 ↗</a>
+  </dialog>
 </body>
 </html>
