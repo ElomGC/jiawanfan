@@ -185,9 +185,7 @@ dialog { background: #fffaff; }
   line-height: 1.12;
   letter-spacing: -.055em;
   color: #fff6fa;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 1.7px #49394f;
-  text-shadow: 0 2px 5px #49394f63;
+  text-shadow: 0 2px 3px #59456b95, 0 4px 12px #69537570;
 }
 .hero-jia { color: #ffc0dc; }
 .hero-wan { color: #b6def7; }
