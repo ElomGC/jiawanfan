@@ -33,9 +33,12 @@ jobs:
         run: python scripts/build_gallery.py --site _site
       - if: github.event_name != 'push'
         run: python scripts/build_gallery.py --site _site --revalidate
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - if: hashFiles('_site/index.html') != ''
+        uses: actions/configure-pages@v5
+      - if: hashFiles('_site/index.html') != ''
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
       - id: deploy
+        if: hashFiles('_site/index.html') != ''
         uses: actions/deploy-pages@v4

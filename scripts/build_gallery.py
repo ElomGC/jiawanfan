@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -85,4 +86,9 @@ if __name__ == "__main__":
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--revalidate", action="store_true")
     args = parser.parse_args()
-    build(Path(__file__).resolve().parent.parent, args.site, args.revalidate)
+    try:
+        build(Path(__file__).resolve().parent.parent, args.site, args.revalidate)
+    except HTTPError as error:
+        if error.code != 429 or not args.revalidate or os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+            raise
+        print("::warning::Pixiv rate limited gallery verification. This scheduled deployment was skipped.")
