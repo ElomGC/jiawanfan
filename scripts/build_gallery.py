@@ -72,6 +72,7 @@ def build(root, site, revalidate):
         shutil.copyfile(root / name, site / name)
     for name in ("css", "js", "assets"):
         shutil.copytree(root / name, site / name)
+    shutil.copytree(root / "guestbook", site / "guestbook", ignore=shutil.ignore_patterns("README.md"))
     gallery = site / "gallery"
     gallery.mkdir()
     for entry in approved:
