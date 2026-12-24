@@ -60,18 +60,16 @@ function mergeEntries(records) {
   entries = [...unique.values()].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
 }
 
-function showSubmissionFallback() {
-  const fallback = document.querySelector('#legacy-submit');
-  const hint = document.querySelector('#legacy-hint');
-  fallback.textContent = 'GitHub 备用投稿';
-  fallback.hidden = false;
-  hint.textContent = '匿名服务暂时无法连接。你可以稍后重试，或通过 GitHub 备用入口投稿。';
-  hint.hidden = false;
+function showServiceUnavailable() {
+  document.querySelector('#service-status').hidden = false;
 }
 
 async function initComposer() {
   const settings = await settingsPromise;
-  if (!settings) return;
+  if (!settings) {
+    showServiceUnavailable();
+    return;
+  }
   const form = document.querySelector('#composer');
   const name = document.querySelector('#nickname');
   const draft = document.querySelector('#draft');
@@ -79,8 +77,6 @@ async function initComposer() {
   const checkIn = document.querySelector('#check-in');
   const feedback = document.querySelector('#submit-status');
   form.hidden = false;
-  document.querySelector('#legacy-submit').hidden = true;
-  document.querySelector('#legacy-hint').hidden = true;
   await stickersPromise;
 
   const picker = document.querySelector('#stickers');
@@ -168,12 +164,12 @@ async function initComposer() {
       submit.disabled = checkIn.disabled = false;
     } catch {
       feedback.textContent = '人机验证暂时不可用，请稍后刷新。';
-      showSubmissionFallback();
+      showServiceUnavailable();
     }
   };
   script.onerror = () => {
     feedback.textContent = '人机验证暂时不可用，请稍后刷新。';
-    showSubmissionFallback();
+    showServiceUnavailable();
   };
   document.head.append(script);
 }
@@ -190,8 +186,7 @@ async function startBoard() {
     openPermalink();
   } catch {
     await archive;
-    status.textContent += ' · 新留言暂时无法加载';
-    showSubmissionFallback();
+    showServiceUnavailable();
   }
 }
 

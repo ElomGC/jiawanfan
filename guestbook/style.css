@@ -28,7 +28,7 @@ a { color: var(--accent); }
 .back { text-decoration: none; }
 .hint, #status, .meta { color: var(--muted); font-size: .9rem; }
 .hint { margin: .6rem 0 2rem; }
-.button, button { border: 1px solid var(--accent); color: var(--accent); text-decoration: none; padding: .65rem 1rem; border-radius: .65rem; font: inherit; background: var(--card); cursor: pointer; white-space: nowrap; }
+button { border: 1px solid var(--accent); color: var(--accent); text-decoration: none; padding: .65rem 1rem; border-radius: .65rem; font: inherit; background: var(--card); cursor: pointer; white-space: nowrap; }
 label { display: block; margin-bottom: .35rem; }
 input { width: 100%; font: inherit; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--card); color: var(--ink); }
 article { margin: .8rem 0; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: .9rem; overflow-wrap: anywhere; }
