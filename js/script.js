@@ -142,12 +142,39 @@ const candyFlavours = [
 const lotteryLink = document.querySelector('#lottery-link');
 const lotteryPlay = document.querySelector('#lottery-play');
 let archive = [];
+let lotteryPreviews;
 let tickets = [];
 let drawn;
+
+function loadLotteryPreviews() {
+  lotteryPreviews ??= fetch('assets/lottery-previews.json', { signal: AbortSignal.timeout(6000) })
+    .then(response => {
+      if (!response.ok) throw new Error('Lottery previews unavailable');
+      return response.json();
+    })
+    .catch(() => ({}));
+  return lotteryPreviews;
+}
+
+function showLotteryCover(src) {
+  const placeholder = document.createElement('span');
+  placeholder.textContent = '封面暂不可用';
+  if (!src) {
+    lotteryCover.replaceChildren(placeholder);
+    return;
+  }
+  const image = document.createElement('img');
+  image.alt = '';
+  image.referrerPolicy = 'no-referrer';
+  image.addEventListener('error', () => image.replaceWith(placeholder), { once: true });
+  image.src = src;
+  lotteryCover.replaceChildren(image);
+}
 
 async function drawClip() {
   lotteryDraw.disabled = true;
   try {
+    const previews = loadLotteryPreviews();
     if (!archive.length) {
       lotteryStatus.textContent = '正在打开糖罐…';
       const response = await fetch('videoBvids.json', { signal: AbortSignal.timeout(6000) });
@@ -165,23 +192,14 @@ async function drawClip() {
     tickets.pop();
     lotteryPlayer.replaceChildren();
 
-    const preview = coverLibrary.get(drawn);
+    const featured = coverLibrary.get(drawn);
+    const preview = (await previews)[drawn];
     const flavour = candyFlavours[Math.floor(Math.random() * candyFlavours.length)];
     lotteryPick.textContent = '抽到一碗' + flavour + '糖！';
-    lotteryVideoTitle.textContent = preview?.title || '';
-    lotteryVideoTitle.hidden = !preview;
-    lotteryAuthor.textContent = preview?.author || '';
+    lotteryVideoTitle.textContent = preview?.title || featured?.title || `B 站视频 · ${drawn}`;
+    lotteryAuthor.textContent = preview?.author || featured?.author || '作者暂不可用';
     lotteryLink.href = `https://www.bilibili.com/video/${drawn}/`;
-    lotteryCover.replaceChildren();
-    lotteryCover.hidden = !preview;
-    if (preview) {
-      const cover = document.createElement('img');
-      const id = drawn;
-      cover.src = `assets/covers/${id}.webp`;
-      cover.alt = '';
-      cover.addEventListener('error', () => { if (drawn === id) lotteryCover.hidden = true; }, { once: true });
-      lotteryCover.append(cover);
-    }
+    showLotteryCover(preview?.cover || (featured ? `assets/covers/${drawn}.webp` : ''));
     lotteryResult.hidden = false;
     lotteryResult.classList.remove('lottery-pop');
     // Commit the class removal so each new draw can replay the reveal.
@@ -199,5 +217,5 @@ async function drawClip() {
 
 lotteryDraw.addEventListener('click', drawClip);
 lotteryPlay.addEventListener('click', () => {
-  if (drawn) playClip(drawn, coverLibrary.get(drawn)?.title || '抽中的切片', lotteryPlayer);
+  if (drawn) playClip(drawn, lotteryVideoTitle.textContent, lotteryPlayer);
 });

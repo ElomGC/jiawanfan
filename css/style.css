@@ -284,7 +284,7 @@ dialog { background: #fffaff; }
 .lottery-video-title { margin-top: .2rem; font-size: .92rem; color: var(--ink); }
 .lottery-actions { justify-content: center; margin-top: .4rem; font-size: .85rem; }
 .lottery-actions a { color: #65309a; }
-.lottery-cover { width: min(70%,12rem); flex: none; aspect-ratio: 16/9; border-radius: .24rem; overflow: hidden; background: #eadffc; }
+.lottery-cover { display: grid; place-items: center; color: #5b4d77; font-size: .85rem; width: min(70%,12rem); flex: none; aspect-ratio: 16/9; border-radius: .24rem; overflow: hidden; background: #eadffc; }
 .lottery-cover img { width: 100%; height: 100%; object-fit: cover; }
 #lottery-player:not(:empty) { margin-top: .7rem; }
 #lottery-player iframe { margin-inline: auto; }
