@@ -39,7 +39,7 @@ async function listLive(settings) {
   do {
     const page = new URL(settings.messages);
     if (before) page.searchParams.set('before', before);
-    const response = await fetch(page, { cache: 'no-store' });
+    const response = await fetch(page, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('Live messages unavailable');
     const data = await response.json();
     result.push(...data.items);
@@ -58,6 +58,15 @@ function mergeEntries(records) {
         typeof entry.text === 'string' && Number.isFinite(Date.parse(entry.time))) unique.set(entry.id, entry);
   }
   entries = [...unique.values()].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+}
+
+function showSubmissionFallback() {
+  const fallback = document.querySelector('#legacy-submit');
+  const hint = document.querySelector('#legacy-hint');
+  fallback.textContent = 'GitHub 备用投稿';
+  fallback.hidden = false;
+  hint.textContent = '匿名服务暂时无法连接。你可以稍后重试，或通过 GitHub 备用入口投稿。';
+  hint.hidden = false;
 }
 
 async function initComposer() {
@@ -159,9 +168,13 @@ async function initComposer() {
       submit.disabled = checkIn.disabled = false;
     } catch {
       feedback.textContent = '人机验证暂时不可用，请稍后刷新。';
+      showSubmissionFallback();
     }
   };
-  script.onerror = () => { feedback.textContent = '人机验证暂时不可用，请稍后刷新。'; };
+  script.onerror = () => {
+    feedback.textContent = '人机验证暂时不可用，请稍后刷新。';
+    showSubmissionFallback();
+  };
   document.head.append(script);
 }
 
@@ -178,6 +191,7 @@ async function startBoard() {
   } catch {
     await archive;
     status.textContent += ' · 新留言暂时无法加载';
+    showSubmissionFallback();
   }
 }
 
