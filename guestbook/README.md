@@ -13,9 +13,9 @@ UPDATE messages SET status = 'rejected' WHERE id = 123;
 
 ## 部署
 
-GitHub Pages 继续托管页面。匿名接口使用 Cloudflare Worker、D1 和 Turnstile，配置均可在免费计划内使用。Worker 的域名使用 `workers.dev`，现有站点 DNS 可继续使用原配置。
+GitHub Pages 继续托管页面。匿名接口使用 Cloudflare Worker、D1 和 Turnstile，配置均可在免费计划内使用。浏览器通过 Cloudflare Pages 函数访问 Worker。Pages 函数使用 Cloudflare 服务绑定转发请求，沿用 Worker 的数据库和验证配置。
 
 1. 在 `guestbook-worker/` 运行 `npx wrangler d1 create jiawanfan-guestbook`，把返回的数据库 ID 写入 `wrangler.toml` 的 `database_id`。
 2. 创建一个 Managed Turnstile widget，主机名填 `jiawanfan.cn`。运行 `npx wrangler d1 migrations apply DB --remote`。
 3. 部署 Worker，使用 `npx wrangler secret put TURNSTILE_SECRET` 配置 widget 密钥，使用 `npx wrangler secret put IP_KEY` 配置随机密钥。密钥保存在 Cloudflare。
-4. 将 Worker 的 HTTPS 根地址与 Turnstile 公开站点密钥写入 [settings.json](settings.json)，提交到 GitHub Pages 的发布分支。部署设置留空时，页面继续提供 GitHub 投稿入口。
+4. 在 `guestbook-proxy/` 下运行 `npx wrangler pages deploy public --project-name jiawanfan-guestbook-elomgc --branch main`，把 Pages 项目地址和 Turnstile 公开站点密钥写入 [settings.json](settings.json)。如果换项目名，同步更新 `index.html` 的 CSP 和 `composer.js` 的入口校验。

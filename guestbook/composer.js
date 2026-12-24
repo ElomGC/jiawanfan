@@ -6,7 +6,7 @@ const settingsPromise = fetch('settings.json', { cache: 'no-cache' }).then(respo
 }).then(settings => {
   if (!settings?.endpoint || !settings.turnstileSiteKey) return null;
   const endpoint = new URL(settings.endpoint);
-  if (endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.workers.dev') ||
+  if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'jiawanfan-guestbook-elomgc.pages.dev' ||
       endpoint.pathname !== '/' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) return null;
   return { ...settings, messages: new URL('/messages', endpoint) };
 }).catch(() => null);
