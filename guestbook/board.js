@@ -11,7 +11,7 @@ const dateFormat = new Intl.DateTimeFormat('zh-CN', {
 const allowedImages = {
   'https://cravatar.cn': /^\/avatar\/[a-f\d]*\/?$/i,
   'https://www.tovery.net': /^\/images\/\d+\.gif$/i,
-  'https://jiawanfan.asoul.us.kg': /^\/wp-(?:content\/(?:comment-image|uploads)|includes\/images\/smilies)\/[^?#]+\.(?:gif|png|jpe?g|webp)$/i,
+  'https://jiawanfan.asoul.us.kg': /^\/wp-(?:content\/(?:comment-image|uploads)|includes\/images\/smilies|content\/themes\/hestia\/images\/smilies)\/[^?#]+\.(?:gif|png|jpe?g|webp)$/i,
 };
 let entries = [];
 let filtered = [];
@@ -74,7 +74,7 @@ function message(entry) {
   identity.append(node('strong', '', entry.name), meta);
   person.append(identity);
   article.append(person);
-  if (entry.text) article.append(node('p', 'message', entry.text));
+  if (entry.text) article.append(markedMessage(entry.text));
   for (const attachment of Array.isArray(entry.images) ? entry.images : []) {
     const src = imageUrl(attachment?.src);
     if (!src) continue;
@@ -126,10 +126,7 @@ async function load() {
     const response = await fetch('messages.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error('Could not load messages');
     const records = await response.json();
-    entries = records.filter(entry =>
-      entry && /^[a-z]+-\d+$/.test(entry.id) && typeof entry.name === 'string' &&
-      typeof entry.text === 'string' && Number.isFinite(Date.parse(entry.time))
-    ).sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+    mergeEntries(records);
     search.hidden = false;
     render();
     openPermalink();
@@ -137,4 +134,3 @@ async function load() {
     status.textContent = '留言暂时无法加载，请稍后刷新。';
   }
 }
-load();

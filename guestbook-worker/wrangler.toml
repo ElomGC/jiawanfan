@@ -1,0 +1,12 @@
+name = "jiawanfan-guestbook"
+main = "worker.mjs"
+compatibility_date = "2026-12-23"
+workers_dev = true
+
+[vars]
+SITE_ORIGIN = "https://jiawanfan.cn"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jiawanfan-guestbook"
+database_id = "4f974ed3-9e09-4be2-b8c8-87f866a80057"

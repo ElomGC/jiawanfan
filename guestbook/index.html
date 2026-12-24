@@ -4,19 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https://cravatar.cn https://www.tovery.net https://jiawanfan.asoul.us.kg; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self'; connect-src 'self' https://*.workers.dev; img-src 'self' https://cravatar.cn https://www.tovery.net https://jiawanfan.asoul.us.kg; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>糖瓷碗留言处 · 嘉晚饭站</title>
   <link rel="stylesheet" href="style.css">
   <script src="board.js" defer></script>
+  <script src="composer.js" defer></script>
 </head>
 <body>
   <main>
     <a class="back" href="../">← 嘉晚饭站</a>
     <header>
       <h1>糖瓷碗留言处</h1>
-      <a class="button" href="https://github.com/ElomGC/jiawanfan/issues/new?title=%5B%E7%95%99%E8%A8%80%5D&amp;body=%E6%98%B5%E7%A7%B0%EF%BC%9A%0A%0A%E7%95%99%E8%A8%80%EF%BC%9A%0A">写留言</a>
+      <a id="legacy-submit" class="button" href="https://github.com/ElomGC/jiawanfan/issues/new?title=%5B%E7%95%99%E8%A8%80%5D&amp;body=%E6%98%B5%E7%A7%B0%EF%BC%9A%0A%0A%E7%95%99%E8%A8%80%EF%BC%9A%0A">写留言</a>
     </header>
-    <p class="hint">使用 GitHub 账号投稿。投稿在 GitHub 公开，站长审核后会刊登在这里。</p>
+    <p class="hint" id="legacy-hint">使用 GitHub 账号投稿。投稿在 GitHub 公开，站长审核后会刊登在这里。</p>
+    <form id="composer" hidden>
+      <label for="nickname">昵称 <small>选填</small></label>
+      <input id="nickname" name="nickname" maxlength="30" autocomplete="nickname" placeholder="留空显示为匿名">
+      <label for="draft">留言</label>
+      <textarea id="draft" rows="4" maxlength="500" placeholder="写下你想说的话"></textarea>
+      <details id="sticker-picker" hidden>
+        <summary>选表情</summary>
+        <div id="stickers"></div>
+      </details>
+      <div id="challenge"></div>
+      <div class="composer-actions">
+        <button id="send-message" type="submit" disabled>发布留言</button>
+        <button id="check-in" type="button" disabled>签到</button>
+      </div>
+      <p id="submit-status" role="status"></p>
+    </form>
     <section aria-label="留言列表">
       <label for="search">搜索留言</label>
       <input id="search" type="search" placeholder="昵称或内容" hidden>

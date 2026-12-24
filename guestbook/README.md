@@ -1,15 +1,21 @@
 # 糖瓷碗留言处
 
-访客在 GitHub Issues 提交留言。站内只展示 [messages.json](messages.json) 中已经审核的内容。
+- [GitHub 词表](https://github.com/ElomGC/jiawanfan/edit/main/guestbook/wordlist.json)里的 `block` 会拒绝投稿，`review` 会转人工审核。含网址或长数字串的投稿也会转人工审核。通过检查的留言自动公开。词表随 GitHub Pages 部署更新，后端缓存约一分钟。
+- 在 Cloudflare 控制台打开 **D1 → jiawanfan-guestbook → Console**。查询待审、通过或下架时，把下面的 `123` 换成目标留言 ID。被拒绝和待审的内容仅在 D1 可见。
+- [messages.json](messages.json) 存放历史留言。新留言、签到和审核记录保存在 D1。迁移时跳过了无法访问的镜像第 2、3 页，移除了两条垃圾留言。
+- 签到按北京时间计日，同一网络地址每日一次。服务使用每天变化的标识执行去重和限流，数据库不保存原始 IP。
 
-1. 打开[待审留言](https://github.com/ElomGC/jiawanfan/issues?q=is%3Aissue%20is%3Aopen%20%22%5B%E7%95%99%E8%A8%80%5D%22)。关闭垃圾投稿，必要时用 GitHub 的隐藏或举报功能。
-2. 审核通过后，在 [GitHub 编辑留言](https://github.com/ElomGC/jiawanfan/edit/main/guestbook/messages.json)，按这个格式添加一行。id 的数字使用 Issue 编号，time 使用原投稿时间。条目之间用逗号分隔，文本中的换行写成 `\n`。
-3. 提交改动后关闭该 Issue。要撤下站内留言，删除对应条目并提交。
-
-```json
-{"id":"gh-123","name":"访客","text":"嘉晚饭！","time":"2026-12-23T20:30:00+08:00","source":"本站"}
+```sql
+SELECT id, name, text, time FROM messages WHERE status = 'pending' ORDER BY id DESC LIMIT 100;
+UPDATE messages SET status = 'published' WHERE id = 123 AND status = 'pending';
+UPDATE messages SET status = 'rejected' WHERE id = 123;
 ```
 
-最初迁移了镜像第 1、4、5、6 页和 Tovery 第 1 页公开可读的内容，排除了 2 条垃圾留言。镜像第 2、3 页在迁移时返回 404。头像和图片使用来源站公开资源，失效头像会显示昵称首字。
+## 部署
 
-镜像里只剩问号的表情已换成随机表情，原有表情图片优先显示。
+GitHub Pages 继续托管页面。匿名接口使用 Cloudflare Worker、D1 和 Turnstile，配置均可在免费计划内使用。Worker 的域名使用 `workers.dev`，现有站点 DNS 可继续使用原配置。
+
+1. 在 `guestbook-worker/` 运行 `npx wrangler d1 create jiawanfan-guestbook`，把返回的数据库 ID 写入 `wrangler.toml` 的 `database_id`。
+2. 创建一个 Managed Turnstile widget，主机名填 `jiawanfan.cn`。运行 `npx wrangler d1 migrations apply DB --remote`。
+3. 部署 Worker，使用 `npx wrangler secret put TURNSTILE_SECRET` 配置 widget 密钥，使用 `npx wrangler secret put IP_KEY` 配置随机密钥。密钥保存在 Cloudflare。
+4. 将 Worker 的 HTTPS 根地址与 Turnstile 公开站点密钥写入 [settings.json](settings.json)，提交到 GitHub Pages 的发布分支。部署设置留空时，页面继续提供 GitHub 投稿入口。

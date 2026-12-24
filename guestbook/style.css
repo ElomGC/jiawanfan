@@ -39,3 +39,17 @@ article:target { outline: 2px solid var(--accent); }
 .message { margin: .75rem 0 0; white-space: pre-wrap; line-height: 1.65; }
 .attachment { display: inline-block; vertical-align: middle; max-width: min(100%, 16rem); max-height: 12rem; object-fit: contain; margin: .5rem .5rem 0 0; }
 #more { display: block; margin: 1rem auto; }
+#composer { margin: 1.5rem 0 2rem; padding: 1rem; border: 1px solid var(--border); background: var(--card); border-radius: .9rem; }
+#composer input { margin-bottom: .8rem; }
+#composer small { color: var(--muted); }
+textarea { display: block; width: 100%; min-height: 6rem; padding: .7rem .85rem; resize: vertical; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--border); border-radius: .65rem; }
+#sticker-picker { margin: .65rem 0; }
+#sticker-picker summary { cursor: pointer; color: var(--accent); }
+#stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: .35rem; margin-top: .35rem; }
+#stickers button { display: grid; place-items: center; padding: .2rem; aspect-ratio: 1; border-color: var(--border); }
+.sticker { display: inline-block; width: 1.75rem; height: 1.75rem; object-fit: contain; vertical-align: middle; }
+.composer-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .75rem; }
+#send-message { background: var(--accent); color: var(--bg); }
+#composer button:disabled { opacity: .6; cursor: wait; }
+#submit-status { color: var(--muted); font-size: .9rem; margin: .6rem 0 0; }
+#submit-status:empty { display: none; }
