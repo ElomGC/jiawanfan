@@ -106,9 +106,10 @@ function nextGroup(videos) {
 
 async function loadClips() {
   try {
-    const response = await fetch('assets/covers/index.json', { signal: AbortSignal.timeout(6000) });
-    if (!response.ok) throw new Error('Video collection unavailable');
-    const withCovers = (await response.json()).filter(item =>
+    const clips = typeof initialData === 'undefined'
+      ? await fetch('assets/covers/index.json').then(response => response.json())
+      : initialData.clips;
+    const withCovers = clips.filter(item =>
       typeof item?.id === 'string' && /^BV[A-Za-z0-9]{10}$/.test(item.id) &&
       item.title && item.author && Number.isInteger(item.duration)
     );
@@ -147,12 +148,15 @@ let tickets = [];
 let drawn;
 
 function loadLotteryPreviews() {
-  lotteryPreviews ??= fetch('assets/lottery-previews.json', { signal: AbortSignal.timeout(6000) })
+  lotteryPreviews ??= fetch('assets/lottery-previews.json', { signal: AbortSignal.timeout(15000) })
     .then(response => {
       if (!response.ok) throw new Error('Lottery previews unavailable');
       return response.json();
     })
-    .catch(() => ({}));
+    .catch(() => {
+      lotteryPreviews = null;
+      return {};
+    });
   return lotteryPreviews;
 }
 
@@ -177,9 +181,10 @@ async function drawClip() {
     const previews = loadLotteryPreviews();
     if (!archive.length) {
       lotteryStatus.textContent = '正在打开糖罐…';
-      const response = await fetch('videoBvids.json', { signal: AbortSignal.timeout(6000) });
-      if (!response.ok) throw new Error('Archive unavailable');
-      archive = [...new Set((await response.json()).filter(id =>
+      const ids = typeof initialData === 'undefined'
+        ? await fetch('videoBvids.json').then(response => response.json())
+        : initialData.videos;
+      archive = [...new Set(ids.filter(id =>
         typeof id === 'string' && /^BV[A-Za-z0-9]{10}$/.test(id)
       ))];
       if (!archive.length) throw new Error('Empty archive');
@@ -193,13 +198,26 @@ async function drawClip() {
     lotteryPlayer.replaceChildren();
 
     const featured = coverLibrary.get(drawn);
-    const preview = (await previews)[drawn];
+    const selected = drawn;
     const flavour = candyFlavours[Math.floor(Math.random() * candyFlavours.length)];
     lotteryPick.textContent = '抽到一碗' + flavour + '糖！';
-    lotteryVideoTitle.textContent = preview?.title || featured?.title || `B 站视频 · ${drawn}`;
-    lotteryAuthor.textContent = preview?.author || featured?.author || '作者暂不可用';
-    lotteryLink.href = `https://www.bilibili.com/video/${drawn}/`;
-    showLotteryCover(preview?.cover || (featured ? `assets/covers/${drawn}.webp` : ''));
+    lotteryLink.href = `https://www.bilibili.com/video/${selected}/`;
+    if (featured) {
+      lotteryVideoTitle.textContent = featured.title;
+      lotteryAuthor.textContent = featured.author;
+      showLotteryCover(`assets/covers/${selected}.webp`);
+    } else {
+      lotteryVideoTitle.textContent = `B 站视频 · ${selected}`;
+      lotteryAuthor.textContent = '正在加载视频资料…';
+      lotteryCover.textContent = '正在加载封面…';
+      previews.then(data => {
+        if (drawn !== selected) return;
+        const preview = data[selected];
+        if (preview) lotteryVideoTitle.textContent = preview.title;
+        lotteryAuthor.textContent = preview?.author || '作者暂不可用';
+        showLotteryCover(preview?.cover);
+      });
+    }
     lotteryResult.hidden = false;
     lotteryResult.classList.remove('lottery-pop');
     // Commit the class removal so each new draw can replay the reveal.
@@ -215,6 +233,15 @@ async function drawClip() {
   }
 }
 
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect();
+      loadLotteryPreviews();
+    }
+  }, { rootMargin: '250px' });
+  observer.observe(lotteryDraw);
+}
 lotteryDraw.addEventListener('click', drawClip);
 lotteryPlay.addEventListener('click', () => {
   if (drawn) playClip(drawn, lotteryVideoTitle.textContent, lotteryPlayer);

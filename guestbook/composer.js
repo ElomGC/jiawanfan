@@ -1,9 +1,13 @@
 'use strict';
 
-const settingsPromise = fetch('settings.json', { cache: 'no-cache' }).then(response => {
-  if (!response.ok) return null;
+async function boardData(key) {
+  if (typeof initialData !== 'undefined') return initialData[key];
+  const response = await fetch(key + '.json', { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error('Guestbook data unavailable');
   return response.json();
-}).then(settings => {
+}
+
+const settingsPromise = boardData('settings').then(settings => {
   if (!settings?.endpoint || !settings.turnstileSiteKey) return null;
   const endpoint = new URL(settings.endpoint);
   if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'jiawanfan-guestbook-elomgc.pages.dev' ||
@@ -11,8 +15,8 @@ const settingsPromise = fetch('settings.json', { cache: 'no-cache' }).then(respo
   return { ...settings, messages: new URL('/messages', endpoint) };
 }).catch(() => null);
 
-let stickers = {};
-const stickersPromise = fetch('stickers.json').then(response => response.ok ? response.json() : {})
+let stickers = typeof initialData === 'undefined' ? {} : initialData.stickers;
+const stickersPromise = boardData('stickers')
   .then(data => { stickers = data; }).catch(() => {});
 
 function stickerImage(code) {
@@ -33,15 +37,19 @@ function markedMessage(text) {
   return body;
 }
 
+async function readLivePage(page) {
+  const response = await fetch(page, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error('Live messages unavailable');
+  return response.json();
+}
+
 async function listLive(settings) {
   const result = [];
   let before = null;
   do {
     const page = new URL(settings.messages);
     if (before) page.searchParams.set('before', before);
-    const response = await fetch(page, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error('Live messages unavailable');
-    const data = await response.json();
+    const data = await readLivePage(page).catch(() => readLivePage(page));
     result.push(...data.items);
     if (data.next && (!Number.isSafeInteger(data.next) || (before && data.next >= before))) {
       throw new Error('Invalid message cursor');
@@ -77,26 +85,28 @@ async function initComposer() {
   const checkIn = document.querySelector('#check-in');
   const feedback = document.querySelector('#submit-status');
   form.hidden = false;
-  await stickersPromise;
+  stickersPromise.then(setupPicker);
 
-  const picker = document.querySelector('#stickers');
-  for (const [code, sticker] of Object.entries(stickers)) {
-    const graphic = stickerImage(code);
-    if (!graphic) continue;
-    const button = node('button');
-    button.type = 'button';
-    button.title = sticker.name;
-    button.setAttribute('aria-label', sticker.name);
-    button.append(graphic);
-    button.addEventListener('click', () => {
-      const token = '[:' + code + ':]';
-      if (draft.value.length - (draft.selectionEnd - draft.selectionStart) + token.length > draft.maxLength) return;
-      draft.setRangeText(token, draft.selectionStart, draft.selectionEnd, 'end');
-      draft.focus();
-    });
-    picker.append(button);
+  function setupPicker() {
+    const picker = document.querySelector('#stickers');
+    for (const [code, sticker] of Object.entries(stickers)) {
+      const graphic = stickerImage(code);
+      if (!graphic) continue;
+      const button = node('button');
+      button.type = 'button';
+      button.title = sticker.name;
+      button.setAttribute('aria-label', sticker.name);
+      button.append(graphic);
+      button.addEventListener('click', () => {
+        const token = '[:' + code + ':]';
+        if (draft.value.length - (draft.selectionEnd - draft.selectionStart) + token.length > draft.maxLength) return;
+        draft.setRangeText(token, draft.selectionStart, draft.selectionEnd, 'end');
+        draft.focus();
+      });
+      picker.append(button);
+    }
+    document.querySelector('#sticker-picker').hidden = !picker.children.length;
   }
-  document.querySelector('#sticker-picker').hidden = !picker.children.length;
 
   let pending = null;
   let widget;
@@ -115,12 +125,13 @@ async function initComposer() {
       const response = await fetch(settings.messages, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, token }),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(25000),
       });
       const result = await response.json();
       if (!response.ok) return finish(result.error || '提交失败，请稍后再试。');
       if (payload.kind === 'comment' && draft.value.trim() === payload.text) draft.value = '';
       if (!result.item) return finish('已提交，等待站长审核。');
+      document.querySelector('#service-status').hidden = true;
       mergeEntries([result.item]);
       search.value = '';
       render();
@@ -167,7 +178,17 @@ async function initComposer() {
       showServiceUnavailable();
     }
   };
+  let retried = false;
   script.onerror = () => {
+    if (!retried) {
+      retried = true;
+      const retry = document.createElement('script');
+      retry.src = script.src;
+      retry.onload = script.onload;
+      retry.onerror = script.onerror;
+      setTimeout(() => script.replaceWith(retry), 1200);
+      return;
+    }
     feedback.textContent = '人机验证暂时不可用，请稍后刷新。';
     showServiceUnavailable();
   };
@@ -175,14 +196,14 @@ async function initComposer() {
 }
 
 async function startBoard() {
-  await stickersPromise;
   const archive = load();
   const settings = await settingsPromise;
   if (!settings) return;
   try {
     mergeEntries(await listLive(settings));
     await archive;
-    render();
+    search.hidden = false;
+    render(Math.max(shown, pageSize));
     openPermalink();
   } catch {
     await archive;

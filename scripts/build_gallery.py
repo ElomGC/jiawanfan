@@ -1,5 +1,6 @@
 """Publish the reviewed gallery and recheck the source works without model APIs."""
 import argparse
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -37,6 +38,23 @@ def is_public(work_id):
         and work.get("isUnlisted") is not True
         and not SURVEY_TITLE.search(work.get("title", ""))
     )
+
+
+def bundle_page(directory, data_files):
+    """Ship initial JSON with the page scripts to avoid serial network round trips."""
+    page = directory / "index.html"
+    html = page.read_text(encoding="utf-8")
+    scripts = re.findall(r'<script src="([^"?]+)(?:\?[^"]*)?" defer></script>', html)
+    data = {key: json.loads((directory / path).read_text(encoding="utf-8"))
+            for key, path in data_files.items()}
+    source = ["'use strict';", "const initialData = " + json.dumps(data, ensure_ascii=False) + ";"]
+    source.extend((directory / path).read_text(encoding="utf-8") for path in scripts)
+    bundle = "\n;\n".join(source)
+    version = hashlib.sha256(bundle.encode()).hexdigest()[:12]
+    (directory / "page.js").write_text(bundle, encoding="utf-8")
+    html = re.sub(r'<script src="[^"]+" defer></script>\s*', '', html)
+    html = html.replace("</head>", f'<script src="page.js?v={version}" defer></script>\n</head>')
+    page.write_text(html, encoding="utf-8")
 
 
 def build(root, site, revalidate):
@@ -79,6 +97,10 @@ def build(root, site, revalidate):
         name = f'{entry["key"]}.webp'
         shutil.copyfile(source / name, gallery / name)
     (gallery / "index.json").write_text(json.dumps(approved, ensure_ascii=False) + "\n", encoding="utf-8")
+    bundle_page(site, {"gallery": "gallery/index.json", "clips": "assets/covers/index.json",
+                       "videos": "videoBvids.json"})
+    bundle_page(site / "guestbook", {"archive": "messages.json", "stickers": "stickers.json",
+                                     "settings": "settings.json"})
     print(f"Prepared {len(approved)} reviewed thumbnails")
 
 

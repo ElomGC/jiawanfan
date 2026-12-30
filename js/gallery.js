@@ -108,13 +108,16 @@ function renderFilters() {
   if (focusedTab) galleryFilters.querySelector(`[data-gallery-scope="${focusedTab}"]`)?.focus();
 }
 
-async function refreshGallery() {
+async function refreshGallery(initial) {
   if (refreshing) return;
   refreshing = true;
   try {
-    const response = await fetch('gallery/index.json', { cache: 'no-cache', signal: AbortSignal.timeout(6000) });
-    if (!response.ok) throw new Error('Gallery unavailable');
-    const works = normalizeWorks(await response.json());
+    if (!initial) {
+      const response = await fetch('gallery/index.json', { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error('Gallery unavailable');
+      initial = await response.json();
+    }
+    const works = normalizeWorks(initial);
     const next = JSON.stringify(works);
     if (fingerprint === next) {
       if (!works.length) galleryStatus.textContent = '暂时没有收录的插画。';
@@ -150,7 +153,7 @@ galleryShuffle.addEventListener('click', () => {
   renderPage();
 });
 
-refreshGallery();
+refreshGallery(typeof initialData === 'undefined' ? null : initialData.gallery);
 if (location.protocol === 'https:' || location.protocol === 'http:') {
   setInterval(() => {
     if (!document.hidden) refreshGallery();

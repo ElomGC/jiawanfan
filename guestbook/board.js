@@ -123,9 +123,9 @@ window.addEventListener('hashchange', openPermalink);
 
 async function load() {
   try {
-    const response = await fetch('messages.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('Could not load messages');
-    const records = await response.json();
+    const records = typeof initialData === 'undefined'
+      ? await fetch('messages.json').then(response => response.json())
+      : initialData.archive;
     mergeEntries(records);
     search.hidden = false;
     render();
